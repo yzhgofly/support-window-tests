@@ -8,15 +8,18 @@ jobs:
     timeout-minutes: 6
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: |
           g++ -std=c++17 -O3 -Wall model.cpp -o verify
           ./verify > cases.csv
           python3 report.py
+          g++ -DMATCHED -std=c++17 -O3 model.cpp -o compare
+          ./compare > matched.csv
+          python3 compare.py
           sha256sum model.cpp report.py *.csv summary.json > checksums.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: deterministic
           path: |
