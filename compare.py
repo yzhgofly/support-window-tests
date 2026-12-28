@@ -3,7 +3,8 @@ def read(name):
  return list(csv.DictReader(open(name+'.csv')))
 def key(a):
  return tuple(float(a[k]) for k in ('H','e','w','mask'))+(float(a.get('F',a.get('fill'))),)
-data=read('matched')
+raw=read('matched')
+data=[x for x in raw if float(x['step'])==.05]
 base={key(a):float(a['t85']) for a in data if a['branch']=='0'}
 assert len(base)==316
 def known(v):return v<=1460
@@ -37,3 +38,16 @@ for g in ('grid','interlaced'):
    x=[float(old[k]['t85'])<=W for k in keys];y=[float(new[k]['t85'])<=W for k in keys]
    out.append(dict(group=g,mask=m,W=W,gained=sum(not i and j for i,j in zip(x,y)),lost=sum(i and not j for i,j in zip(x,y)),threshold_changes=sum((float(new[k]['t70'])<=W)!=(float(new[k]['t85'])<=W) for k in keys)))
 save('directions',out)
+out=[]
+for g in ['0','1']:
+ for b in range(1,8):
+  def group(dt):
+   return {key(x):x for x in raw if x['group']==g and x['mask']=='3' and int(x['branch'])==b and x['offset']=='14' and float(x['step'])==dt and float(x['anchor'])>0 and float(x['plastic'])>1e-14}
+  a=group(.05);f=group(.025)
+  ref={key(x):x for x in data if x['group']==g and x['mask']=='3' and x['branch']=='1' and x['offset']=='14' and float(x['anchor'])>0 and float(x['plastic'])>1e-14}
+  assert a.keys()==f.keys()==ref.keys()
+  assert all(a[x]['anchor']==ref[x]['anchor'] for x in a)
+  def hit(D,x):return known(float(D[x]['t85']))
+  err=[abs(float(a[x]['t85'])-float(f[x]['t85'])) for x in a if hit(a,x) and hit(f,x)]
+  out.append(dict(group=g,branch=b,n=len(a),events=sum(hit(a,x) for x in a),gain_vs1=sum(hit(a,x) and not hit(ref,x) for x in a),loss_vs1=sum(not hit(a,x) and hit(ref,x) for x in a),step_changes=sum(hit(a,x)!=hit(f,x) for x in a),maxdiff=max(err,default=None)))
+save('tangent',out)

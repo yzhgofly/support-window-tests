@@ -64,6 +64,10 @@ struct Run{
     if(c.branch==2)h=M*(ha/ma+ratio*dp);
     if(c.branch==3)h=0;
     if(c.branch==4)h=ha*exp(-dp/.0005);
+    if(c.branch>=5){
+      double scale=.00025*(1<<(c.branch-5)),q=dp/scale;
+      h=M*(ha/ma+.7225*dp)*exp(-q*q);
+    }
   }
   if(c.loss&&age>=365)h=0;
   double b=.72*u+4.5*h,stress=g.P/max(1-y.d,.05);
@@ -173,13 +177,17 @@ int main(){
  for(double e:hold?V{.65,.71}:V{.62,.68,.74})
  for(double w:hold?V{.475,.625}:V{.40,.55,.70})
  for(double F:hold?V{7,21}:V{3,14})
- for(int m:{2,3})for(int off:{7,14,28})for(int b=0;b<=4;b++){
+ for(int m:{2,3})for(int off:{7,14,28})for(int b=0;b<=7;b++){
    if(b==0&&off!=14)continue;
+   if(b>=5&&off!=14)continue;
+   for(double dt:{.05,.025}){
+   if(dt==.025&&(off!=14||m!=3))continue;
    C c{z,e,w,F};c.split=false;c.mask=m;c.offset=off;c.branch=b;
    Run sim{c};
-   auto r=sim.run(.05,2);
+   auto r=sim.run(dt,2);
    assert(r.res<1e-7);
-   printf("%d,%g,%g,%g,%g,%d,%d,%d,.05,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g\n",hold,z,e,w,F,m,off,b,sim.anchor,sim.ratio,sim.pa-sim.pf,r.t[2],r.dend,r.res);
+   printf("%d,%g,%g,%g,%g,%d,%d,%d,%g,%.12g,%.12g,%.12g,%.12g,%.12g,%.12g\n",hold,z,e,w,F,m,off,b,dt,sim.anchor,sim.ratio,isfinite(sim.anchor)?sim.pa-sim.pf:NAN,r.t[2],r.dend,r.res);
+   }
  }
 }
 #endif

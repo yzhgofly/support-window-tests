@@ -1,5 +1,7 @@
 # Fixed protocol | Numerical sensitivity study
 
+Third stage, exploratory: at 14 days after placement multiply branch 1 by exp(-(plastic increment / scale)^2), scales .00025, .0005, .001 (branches 5, 6, 7). This preserves both pressure and the initial slope at restart. All are stress tests. Check step halving in combined cases. Matched rows for branch 0 have no restart, so anchor and plastic increment are undefined; ignore scale for branch 0 or missing anchors. This file records the sequence of amendments; the first version is in commit 26d9bcd.
+
 Second stage (exploratory, after the first run): restart the shared path at 7, 14 or 28 days after placement without resetting internal variables. Branch 1 preserves h/E at restart plus .7225 times subsequent plastic increments. Branch 2 matches the ratio h/(E times post-placement plastic strain) without clipping, where identifiable. Branch 3 removes confinement and branch 4 decays it exponentially with plastic strain scale 0.0005. The last two are stress tests, not calibrated softening. Compare with branch 0 unchanged. Pre-landmark events are excluded. Use day 14 as the main illustrative comparison because it is the stipulated hydration time constant. Do not interpret these comparisons as field predictions.
 
 No measured lifetime targets. All scenarios synthetic. No design or operational decisions.
