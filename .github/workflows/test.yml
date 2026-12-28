@@ -1,0 +1,26 @@
+name: Deterministic test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  tests:
+    if: github.event.repository.private == false
+    timeout-minutes: 6
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          g++ -std=c++17 -O3 -Wall model.cpp -o verify
+          ./verify > cases.csv
+          python3 report.py
+          sha256sum model.cpp report.py *.csv summary.json > checksums.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deterministic
+          path: |
+            *.csv
+            summary.json
+            checksums.txt
+          retention-days: 1
