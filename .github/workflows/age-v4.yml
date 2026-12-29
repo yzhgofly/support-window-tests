@@ -1,0 +1,17 @@
+name: External age test
+on:
+  push:
+    branches: [fixed-support-check-v2]
+    paths: ['age_v4.py','.github/workflows/age-v4.yml']
+permissions:
+  contents: read
+jobs:
+  heldout:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 age_v4.py
