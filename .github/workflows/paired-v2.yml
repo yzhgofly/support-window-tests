@@ -18,6 +18,9 @@ jobs:
           python3 age_transfer.py
           g++ -O3 -std=c++17 age_grid.cpp -o paired
           ./paired > paired_grid.csv
-          python3 age_report.py
-          sha256sum paired_grid.csv
-          gzip -cn paired_grid.csv | base64 -w 1000 | sed 's/^/GRID:/'
+          mv paired_grid.csv updated.csv
+          g++ -O3 -std=c++17 paired_v2.cpp -o baseline
+          ./baseline > original.csv
+          python3 compare_age.py
+          sha256sum updated.csv original.csv
+
