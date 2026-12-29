@@ -2,7 +2,7 @@ name: Support checks v2
 on:
   push:
     branches: [fixed-support-check-v2]
-    paths: ['.github/workflows/paired-v2.yml', 'paired_v2.cpp', 'paired_v2.py']
+    paths: ['.github/workflows/paired-v2.yml', 'paired_v2.cpp', 'paired_v2.py', 'age_transfer.py']
 permissions:
   contents: read
 jobs:
@@ -15,8 +15,9 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          g++ -O3 -std=c++17 paired_v2.cpp -o paired
+          python3 age_transfer.py
+          g++ -O3 -std=c++17 age_grid.cpp -o paired
           ./paired > paired_grid.csv
-          python3 paired_v2.py
+          python3 age_report.py
           sha256sum paired_grid.csv
           gzip -cn paired_grid.csv | base64 -w 1000 | sed 's/^/GRID:/'
