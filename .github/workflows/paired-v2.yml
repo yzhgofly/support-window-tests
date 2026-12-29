@@ -1,0 +1,22 @@
+name: Support checks v2
+on:
+  push:
+    branches: [fixed-support-check-v2]
+    paths: ['.github/workflows/paired-v2.yml', 'paired_v2.cpp', 'paired_v2.py']
+permissions:
+  contents: read
+jobs:
+  validation:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          g++ -O3 -std=c++17 paired_v2.cpp -o paired
+          ./paired > paired_grid.csv
+          python3 paired_v2.py
+          sha256sum paired_grid.csv
+          gzip -cn paired_grid.csv | base64 -w 1000 | sed 's/^/GRID:/'
