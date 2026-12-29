@@ -2,7 +2,7 @@ name: External age test
 on:
   push:
     branches: [fixed-support-check-v2]
-    paths: ['age_v4.py', 'history5.py', 'age_extend.py','.github/workflows/age-v4.yml']
+    paths: ['age_v4.py', 'hold5.py', 'age_extend.py','.github/workflows/age-v4.yml']
 permissions:
   contents: read
 jobs:
@@ -14,4 +14,4 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: python3 history5.py
+      - run: python3 hold5.py
