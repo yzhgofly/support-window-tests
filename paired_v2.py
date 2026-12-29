@@ -7,7 +7,7 @@ for r in csv.DictReader(open("paired_grid.csv")):
     i=int(r["split"]),int(r["mask"])
     assert i not in d[key]
     d[key][i]=[float(r[k]) for k in ("t70","t80","t85")]
-assert len(d)==1104 and all(len(v)==4 for v in d.values())
+assert len(d)==4*(126+3)*2 and all(len(v)==4 for v in d.values())
 def decision(v,j,W):
     def order(s):
         a,b=v[s,1][j],v[s,2][j]
