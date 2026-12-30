@@ -20,3 +20,4 @@ jobs:
     - run: "python3 -m pip install --only-binary=:all: numpy==2.2.6 scikit-learn==1.6.1"
     - run: python3 -u audit9.py
     - run: if test -f field9.py; then python3 field9.py; fi
+    - run: python3 stress9.py
