@@ -80,3 +80,35 @@ for kind,seed in [('base',82001),('slow',82002),('fast',82003)]:
                 ts=[sorted(x,reverse=True)[50] for x in C]
                 continue
             print('SCAN',kind,''.join(str(i) for i in steps),mode,[sum(y>1+1e-10 for y in x) for x in C[:3]],[sum(y>ts[j] for y in C[j]) for j in (0,1,3,4)])
+
+# New seeds. Control alarm per path using the most adverse interval, not per window.
+def multi(z):
+    def item(i,j):
+        h,m,u=z[i]; H,M,U=z[j]
+        return log(h*M*U/(H*m*u))
+    full=[item(j-1,j) for j in range(1,len(z))]
+    vals=[item(i,j) for j in range(1,len(z)) for i in range(j)]
+    slope=[]
+    for (a,b,c),(h,m,u),(H,M,U) in zip(z,z[1:],z[2:]):
+        if c<u<U:slope.append((h/m+(h/m-a/b)*(U-u)/(u-c))*M/H-1)
+    return max(full),max(vals),max(slope,default=-1e6),max(log(x[0]/x[2])-log(y[0]/y[2]) for x,y in zip(z,z[1:])),max(full)+max(vals)
+def calc(data,mode,steps):
+    return list(zip(*(multi([(z[i-4][0]*(1-.2*(0 if i<s or mode==0 else 1 if mode==1 else (i-s+1)/(13-s))),*z[i-4][1:]) for i in steps]) for z,s in data)))
+def draw(seed,kind):
+    g=random.Random(seed+200)
+    return [(x,g.randint(5,12)) for x in paths(seed,10000,kind)]
+def qt(a):return [sorted(c,reverse=True)[100] for c in a]
+def count(a,t):return [sum(x>y for x in c) for c,y in zip(a,t)]
+for steps in [(4,8,11,12),tuple(range(4,13))]:
+    tc=qt(calc(draw(83000,'base'),0,steps))
+    for i,kind in enumerate(['base','slow','fast']):
+        data=draw(83001+i,kind)
+        a=calc(data,0,steps)
+        ts=qt(a)
+        assert count(a,ts)==[100]*5
+        for mode in (1,2):
+            c=calc(data,mode,steps)
+            print('MULTI',len(steps),kind,mode,count(c,ts),count(a,tc),count(c,tc))
+# Sensitivity to an unrecorded initial displacement.
+for name,H,U,d,e in panels:
+    print('GAP',name,[bad(H,[x-b for x in U],d,e,.03) for b in (0,-5,-20,-50)])
