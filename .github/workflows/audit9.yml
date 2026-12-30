@@ -1,0 +1,22 @@
+name: Datum and transfer audit
+on:
+  push:
+    branches: [datum-transfer-v9]
+    paths: ['*.py','.github/workflows/audit9.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        persist-credentials: false
+    - run: python3 -m pip install --only-binary=:all: numpy==2.2.6 scikit-learn==1.6.1
+    - run: python3 -u audit9.py
+    - run: if test -f field9.py; then python3 field9.py; fi
