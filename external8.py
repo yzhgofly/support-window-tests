@@ -157,3 +157,43 @@ for steps in [(4,8,11,12),tuple(range(4,13))]:
         for mode in (1,2):
             c=test(data,mode,steps)
             print('TREND',len(steps),kind,mode,count(c,ts),count(a,tc),count(c,tc))
+
+# Independent positive-product elimination in linear time (no logs / no graph).
+def linear(boxes):
+    A=B=C=0.
+    for l,r,s,t in boxes:
+        A=max(A,l)
+        C=max(C,s,A*B)
+        B=max(B,C/r)
+        if A>r+1e-10 or C>t+1e-10:return True
+    return False
+def box(H,U,d,e,t):
+    return [((u-e)/(1+t),(u+e)/(1-t),(h-d)/(1+t),(h+d)/(1-t)) for h,u in zip(H,U)]
+def check(H,U,d,e,t):
+    b=box(H,U,d,e,t)
+    val=linear(b)
+    assert val==bad(H,U,d,e,t)
+    return val
+g=random.Random(85001)
+rejected=0
+for rep in range(20000):
+    n=g.randint(2,15)
+    U=[i+1+g.uniform(-.45,.45) for i in range(n)]
+    H=[u*g.uniform(.8,1.2) for u in U]
+    rejected+=check(H,U,.1,.1,g.uniform(0,.2))
+print('LINEAR',20000,rejected)
+for name,H,U,d,e in panels:
+    lo=0.;hi=.95
+    for _ in range(35):
+        mid=(lo+hi)/2
+        if check(H,U,d,e,mid):lo=mid
+        else:hi=mid
+    print('LIMIT',name,round(hi,6))
+# test a nontrivial four-point example in which every pair is compatible
+import itertools
+boxes=[(l,r,s,t) for l in range(1,5) for r in range(l,5) for s in range(1,6) for t in range(s,6)]
+for rep in range(100000):
+    z=g.choices(boxes,k=4)
+    if linear(z) and all(not linear(pair) for pair in itertools.combinations(z,2)):
+        print('WITNESS',z)
+        break
