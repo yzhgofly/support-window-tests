@@ -112,3 +112,48 @@ for steps in [(4,8,11,12),tuple(range(4,13))]:
 # Sensitivity to an unrecorded initial displacement.
 for name,H,U,d,e in panels:
     print('GAP',name,[bad(H,[x-b for x in U],d,e,.03) for b in (0,-5,-20,-50)])
+
+# Planned follow-up: use the first two points as a reference, not the loss time.
+# Penalize extrapolation by the L1 norm of the forecast contrast.
+def trend(z,steps):
+    t=[log(i) for i in steps]
+    Y=[log(h) for h,m,u in z]
+    R=[log(h/(m*u)) for h,m,u in z]
+    def score(V,s):
+        return max(((V[j]-V[i])*(t[k]-t[j])/(t[j]-t[i])+V[j]-V[k])/(2+2*(t[k]-t[j])/(t[j]-t[i]))
+                   for i,j,k in s)
+    seq=[(i,j,k) for k in range(2,len(z)) for j in range(1,k) for i in range(j)]
+    return [score(Y,seq),score(R,seq),max(R[j]-R[j+1] for j in range(len(z)-1)),
+            max(Y[j]-Y[j+1] for j in range(len(z)-1))]
+def test(draws,mode,steps):
+    cs=[]
+    for z,s in draws:
+        y=[]
+        for i in steps:
+            h,m,u=z[i-4]
+            f=0 if mode==0 or i<s else 1 if mode==1 else (i-s+1)/(13-s)
+            y.append((h*(1-.2*f),m,u))
+        cs.append(trend(y,steps))
+    return list(zip(*cs))
+def oth(seed):
+    g=random.Random(seed)
+    for i in range(10000):
+        h=0;u=0;m=.1;z=[]
+        k=g.uniform(.2,4)
+        for j in range(1,13):
+            v=g.uniform(.02,.15)
+            dm=g.uniform(0,.16)
+            h+=k*(m*v+dm*(.5*v+g.random()*u))
+            m+=dm;u+=v
+            if j>=4:z.append(tuple(x*g.uniform(.97,1.03) for x in (h,m,u)))
+        yield z,g.randint(5,12)
+for steps in [(4,8,11,12),tuple(range(4,13))]:
+    tc=qt(test(draw(84000,'base'),0,steps))
+    for i,kind in enumerate(['base','slow','fast','irregular']):
+        data=draw(84001+i,kind) if i<3 else list(oth(84004))
+        a=test(data,0,steps)
+        ts=qt(a)
+        assert count(a,ts)==[100]*4
+        for mode in (1,2):
+            c=test(data,mode,steps)
+            print('TREND',len(steps),kind,mode,count(c,ts),count(a,tc),count(c,tc))
