@@ -1,0 +1,18 @@
+name: Identification audit
+on:
+  push:
+    branches: [support-identification-v8]
+    paths: ['ident8.py','.github/workflows/ident8.yml','external8.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 ident8.py
+      - run: if test -f external8.py; then python3 external8.py; fi
