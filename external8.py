@@ -182,13 +182,27 @@ for rep in range(20000):
     H=[u*g.uniform(.8,1.2) for u in U]
     rejected+=check(H,U,.1,.1,g.uniform(0,.2))
 print('LINEAR',20000,rejected)
+from fractions import Fraction as F
+def exact(H,U,d,e,t):
+    num=lambda y:F(str(y))
+    A=B=C=F(0)
+    for l,r,s,v in box(list(map(num,H)),list(map(num,U)),num(d),num(e),t):
+        A=max(A,l)
+        C=max(C,s,A*B)
+        B=max(B,C/r)
+        if A>r or C>v:return True
+    return False
 for name,H,U,d,e in panels:
-    lo=0.;hi=.95
-    for _ in range(35):
-        mid=(lo+hi)/2
-        if check(H,U,d,e,mid):lo=mid
-        else:hi=mid
-    print('LIMIT',name,round(hi,6))
+    limits=[]
+    for mtest in [lambda t:linear(box(H,U,d,e,float(t))),lambda t:bad(H,U,d,e,float(t)),lambda t:exact(H,U,d,e,t)]:
+        lo=F(0);hi=F(95,100)
+        for _ in range(42):
+            mid=(lo+hi)/2
+            if mtest(mid):lo=mid
+            else:hi=mid
+        limits.append(float(hi))
+    print('LIMIT',name,limits)
+    assert max(limits)-min(limits)<1e-8
 # test a nontrivial four-point example in which every pair is compatible
 import itertools
 boxes=[(l,r,s,t) for l in range(1,5) for r in range(l,5) for s in range(1,6) for t in range(s,6)]
